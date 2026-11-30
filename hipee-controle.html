@@ -259,6 +259,9 @@
       margin-top: 8px;
     }
   </style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d7a5c">
+<link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
   <h1>HiPee Controle</h1>
@@ -1113,5 +1116,6 @@
   }
 })();
 </script>
+<script>if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js");</script>
 </body>
 </html>
