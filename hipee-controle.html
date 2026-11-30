@@ -455,6 +455,8 @@
   function i8(b) {
     return b & 0x80 ? b - 256 : b;
   }
+  // sinal-magnitude: bit 7 = sinal, bits 0-6 = graus (0x82 = -2)
+  function sm8(b) { return (b & 0x80) ? -(b & 0x7f) : b; }
 
   function u16(bytes, i) {
     return (bytes[i] << 8) | bytes[i + 1];
@@ -708,9 +710,9 @@
       }
       case 0x33: {
         if (p.length < 3) return { cmd, summary: "0x33 calibração (curto demais)" };
-        const lr = i8(p[0]);
+        const lr = sm8(p[0]);
         const fbOff = i8(p[1]);
-        const fb = i8(p[2]);
+        const fb = sm8(p[2]);
         return {
           cmd, lr, fbOff, fb,
           summary: "0x33 zero: L/R " + lr + "°, frente/trás " + fb + "° (byte com offset de 90°?: " + fbOff + "°)",
@@ -719,16 +721,17 @@
       case 0x35: {
         if (p.length < 16) return { cmd, summary: "0x35 ao vivo (curto demais: " + p.length + " B)" };
         const t = u32(p, 0);
-        const fb = i8(p[4]);
-        const lr = i8(p[5]);
+        const fb = sm8(p[4]);
+        const lr = sm8(p[5]);
+        const rawFB = p[4], rawLR = p[5];
         const shakes = u16(p, 6);
         const sit = u16(p, 8);
         const mode = p[10];
         const dnd = p[11];
         const challenge = u32(p, 12);
         return {
-          cmd, t, fb, lr, shakes, sit, mode, dnd, challenge,
-          summary: "0x35 F/T " + fb + "°  L/R " + lr + "°  alertas " + shakes +
+          cmd, t, fb, lr, rawFB, rawLR, shakes, sit, mode, dnd, challenge,
+          summary: "0x35 F/T " + fb + "° (byte " + rawFB + ")  L/R " + lr + "° (byte " + rawLR + ")  alertas " + shakes +
             "  sentado " + sit + "  modo " + mode + "  np " + dnd,
         };
       }
