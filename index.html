@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#0f7a5a">
+  <title>HiPee Controle</title>
+  <style>
+    :root {
+      --bg: #f3efe6;
+      --card: #fffdf8;
+      --ink: #1c241f;
+      --muted: #5b675f;
+      --line: #d8d0c2;
+      --accent: #0f7a5a;
+      --accent-ink: #ffffff;
+      --danger: #b42318;
+      --warn: #8a5a00;
+      --ok: #0f7a5a;
+      --log-bg: #161b18;
+      --log-ink: #c7e6c8;
+      --shadow: 0 8px 24px rgba(28, 36, 31, 0.08);
+      --radius: 16px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #121614;
+        --card: #1c221e;
+        --ink: #f2efe6;
+        --muted: #a9b3ac;
+        --line: #2c352f;
+        --accent: #2db88a;
+        --accent-ink: #062017;
+        --danger: #ff7b72;
+        --warn: #f0c14a;
+        --ok: #3dcc9a;
+        --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      }
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+      padding: 16px 16px 40px;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-size: 1.45rem;
+      margin: 8px 0 4px;
+    }
+    .sub {
+      color: var(--muted);
+      margin: 0 0 16px;
+      font-size: 0.95rem;
+    }
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #9aa39c;
+      flex: 0 0 auto;
+    }
+    .dot.on { background: var(--ok); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 25%, transparent); }
+    .dot.busy { background: var(--warn); }
+    .dot.err { background: var(--danger); }
+    .status strong { display: block; font-size: 0.98rem; }
+    .status span { color: var(--muted); font-size: 0.85rem; }
+    .msg {
+      display: none;
+      background: var(--card);
+      border-left: 4px solid var(--danger);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin: 0 0 16px;
+      white-space: pre-wrap;
+    }
+    .msg.show { display: block; }
+    .msg.info { border-left-color: var(--accent); }
+    .msg.warn { border-left-color: var(--warn); }
+    section {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    section h2 {
+      font-size: 1.05rem;
+      margin: 0 0 12px;
+    }
+    .hint, .note {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin: 0 0 12px;
+    }
+    button {
+      appearance: none;
+      border: 0;
+      border-radius: 14px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font: inherit;
+      font-weight: 700;
+      font-size: 1.08rem;
+      min-height: 56px;
+      padding: 14px 16px;
+      width: 100%;
+      cursor: pointer;
+      margin: 0 0 10px;
+    }
+    button:active { transform: scale(0.99); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+    button.secondary {
+      background: transparent;
+      color: var(--ink);
+      border: 2px solid var(--line);
+    }
+    button.danger { background: var(--danger); color: #fff; }
+    button.toggle.on { background: #b42318; color: #fff; }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .row button { margin: 0; }
+    .batt {
+      font-size: 2rem;
+      font-weight: 800;
+      margin: 0 0 4px;
+    }
+    .meta { color: var(--muted); font-size: 0.9rem; margin: 0; }
+    .angles {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .angle {
+      background: color-mix(in srgb, var(--accent) 8%, var(--card));
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+    .angle label {
+      display: block;
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .angle b {
+      display: block;
+      font-size: 2.2rem;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+      margin-top: 4px;
+    }
+    .horizon {
+      height: 88px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      position: relative;
+      overflow: hidden;
+      background: color-mix(in srgb, var(--accent) 6%, var(--card));
+      margin-bottom: 10px;
+    }
+    .horizon .cross, .horizon .cross-v {
+      position: absolute;
+      background: var(--line);
+    }
+    .horizon .cross { left: 8%; right: 8%; top: 50%; height: 1px; }
+    .horizon .cross-v { top: 10%; bottom: 10%; left: 50%; width: 1px; }
+    .horizon .dot-pos {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      margin: -9px 0 0 -9px;
+      border-radius: 50%;
+      background: var(--accent);
+      left: 50%;
+      top: 50%;
+      transition: left 0.2s, top 0.2s;
+    }
+    .live-extra {
+      color: var(--muted);
+      font-size: 0.88rem;
+      display: grid;
+      gap: 4px;
+    }
+    label.field {
+      display: block;
+      margin: 0 0 12px;
+      font-size: 0.92rem;
+    }
+    label.field span { display: block; margin-bottom: 6px; font-weight: 600; }
+    input[type="number"], select {
+      width: 100%;
+      font: inherit;
+      font-size: 1.05rem;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 48px;
+    }
+    .check {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      margin: 0 0 14px;
+    }
+    .check input { width: 22px; height: 22px; }
+    details { margin-top: 8px; }
+    details summary {
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+    }
+    #log {
+      background: var(--log-bg);
+      color: var(--log-ink);
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.75rem;
+      line-height: 1.4;
+      height: 240px;
+      overflow: auto;
+      border-radius: 12px;
+      padding: 10px;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .log-tx { color: #9cdcfe; }
+    .log-rx { color: #c7e6c8; }
+    .log-err { color: #ff8b82; }
+    .log-info { color: #e6d6a8; }
+    footer {
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <h1>HiPee Controle</h1>
+  <p class="sub">Corretor de postura pelo Bluetooth, no Chrome do celular. Sem o app da Fruitech.</p>
+
+  <div class="status">
+    <div class="dot" id="dot"></div>
+    <div>
+      <strong id="statusTitle">Desconectado</strong>
+      <span id="statusSub">Ligue o HiPee e use o Chrome no Android</span>
+    </div>
+  </div>
+  <div class="msg" id="msg"></div>
+
+  <section>
+    <h2>Conexão</h2>
+    <p class="hint">Feche o app oficial, ligue o Bluetooth e a localização, e deixe o HiPee ligado e perto. Se o nome não aparecer, use “Procurar qualquer aparelho”.</p>
+    <div class="row">
+      <button id="btnConnect" type="button">Conectar</button>
+      <button id="btnDisconnect" class="secondary" type="button" disabled>Desconectar</button>
+    </div>
+    <button id="btnConnectAll" class="secondary" type="button">Procurar qualquer aparelho</button>
+  </section>
+
+  <section>
+    <h2>Bateria</h2>
+    <p class="batt" id="battValue">—</p>
+    <p class="meta" id="battMeta">Toque em Bateria depois de conectar.</p>
+    <button id="btnBattery" type="button" disabled>Atualizar bateria</button>
+  </section>
+
+  <section>
+    <h2>Calibrar</h2>
+    <p class="hint">Fique em pé (ou sentado) com as costas retas e o HiPee bem colocado no pescoço. Isso zera a posição atual (comando 0x32).</p>
+    <p class="meta" id="calMeta">Ainda não calibrado nesta sessão.</p>
+    <button id="btnCalibrate" type="button" disabled>Calibrar agora</button>
+  </section>
+
+  <section>
+    <h2>Ao vivo</h2>
+    <div class="angles">
+      <div class="angle">
+        <label>Frente / trás</label>
+        <b id="angFB">—°</b>
+      </div>
+      <div class="angle">
+        <label>Esquerda / direita</label>
+        <b id="angLR">—°</b>
+      </div>
+    </div>
+    <div class="horizon" aria-hidden="true">
+      <div class="cross"></div>
+      <div class="cross-v"></div>
+      <div class="dot-pos" id="dotPos"></div>
+    </div>
+    <div class="live-extra" id="liveExtra">Atualizações desligadas.</div>
+    <button id="btnLive" type="button" disabled>Ligar ao vivo</button>
+  </section>
+
+  <section>
+    <h2>Configuração</h2>
+    <p class="hint">Valores conforme o protocolo. A intensidade não pode passar de 99: acima de 100 o aparelho reinicia. O ângulo lateral, segundo a documentação, não dispara vibração.</p>
+    <div class="row" style="margin-bottom:12px">
+      <button id="btnGetConfig" class="secondary" type="button" disabled>Ler do aparelho</button>
+      <button id="btnSetConfig" type="button" disabled>Salvar no aparelho</button>
+    </div>
+    <label class="field">
+      <span>Modo de vibração</span>
+      <select id="shakeMode">
+        <option value="0">Longa (0)</option>
+        <option value="1" selected>Curta (1)</option>
+      </select>
+    </label>
+    <label class="field">
+      <span>Intensidade da vibração (1–99)</span>
+      <input id="shakePower" type="number" min="1" max="99" value="50">
+    </label>
+    <label class="field">
+      <span>Ângulo frente/trás para alerta (°)</span>
+      <input id="angleFB" type="number" min="0" max="90" value="5">
+    </label>
+    <label class="field">
+      <span>Ângulo lateral para alerta (°) — não dispara vibração</span>
+      <input id="angleLR" type="number" min="0" max="90" value="0">
+    </label>
+    <label class="field">
+      <span>Atraso do alerta (segundos)</span>
+      <input id="shakeDelay" type="number" min="0" max="255" value="2">
+    </label>
+    <label class="field">
+      <span>Tempo sentado para lembrete (segundos)</span>
+      <input id="sitTime" type="number" min="0" max="65535" value="0">
+    </label>
+    <label class="field">
+      <span>Ângulo de exercício para alerta (°)</span>
+      <input id="exAngle" type="number" min="0" max="90" value="30">
+    </label>
+    <label class="check"><input id="dnd" type="checkbox"> Não perturbe (suprimir vibrações)</label>
+    <details>
+      <summary>Campos avançados / desconhecidos</summary>
+      <label class="field">
+        <span>Número especial (desconhecido)</span>
+        <input id="specialNum" type="number" min="0" max="255" value="0">
+      </label>
+      <p class="note" id="unknownMeta">Constantes preservadas: 1, 244, 7, 208 e 15 (ou o que o aparelho devolver).</p>
+    </details>
+  </section>
+
+  <section>
+    <h2>Registro cru (hex)</h2>
+    <p class="hint">Tudo que entra (notify 0xFFF1) e sai (write 0xFFF2), em hexadecimal, para depurar.</p>
+    <div class="row" style="margin-bottom:10px">
+      <button id="btnCopyLog" class="secondary" type="button">Copiar log</button>
+      <button id="btnClearLog" class="secondary" type="button">Limpar</button>
+    </div>
+    <div id="log"></div>
+  </section>
+
+  <footer>
+    Protocolo: yonirom/hipee_protocol. Esta página não envia dados para a internet; o Bluetooth fica só entre o Chrome e o HiPee.
+  </footer>
+
+<script>
+(function () {
+  "use strict";
+
+  const SERVICE = 0xfff0;
+  const CHAR_NOTIFY = 0xfff1;
+  const CHAR_WRITE = 0xfff2;
+  const LIVE_INTERVAL_MS = 1000; // 0x03E8; o exemplo em Python usa 20 ms
+
+  const $ = (id) => document.getElementById(id);
+  const els = {
+    dot: $("dot"),
+    statusTitle: $("statusTitle"),
+    statusSub: $("statusSub"),
+    msg: $("msg"),
+    btnConnect: $("btnConnect"),
+    btnConnectAll: $("btnConnectAll"),
+    btnDisconnect: $("btnDisconnect"),
+    btnBattery: $("btnBattery"),
+    btnCalibrate: $("btnCalibrate"),
+    btnLive: $("btnLive"),
+    btnGetConfig: $("btnGetConfig"),
+    btnSetConfig: $("btnSetConfig"),
+    battValue: $("battValue"),
+    battMeta: $("battMeta"),
+    calMeta: $("calMeta"),
+    angFB: $("angFB"),
+    angLR: $("angLR"),
+    dotPos: $("dotPos"),
+    liveExtra: $("liveExtra"),
+    log: $("log"),
+    shakeMode: $("shakeMode"),
+    shakePower: $("shakePower"),
+    angleFB: $("angleFB"),
+    angleLR: $("angleLR"),
+    shakeDelay: $("shakeDelay"),
+    sitTime: $("sitTime"),
+    exAngle: $("exAngle"),
+    dnd: $("dnd"),
+    specialNum: $("specialNum"),
+    unknownMeta: $("unknownMeta"),
+  };
+
+  const state = {
+    device: null,
+    server: null,
+    writeChar: null,
+    notifyChar: null,
+    connected: false,
+    liveOn: false,
+    writing: false,
+    queue: [],
+    unknown: { hc1: 1, hc244: 244, hc7: 7, hc208: 208, hc15: 15 },
+    configLoaded: false,
+    logLines: [],
+  };
+
+  function nowStamp() {
+    const d = new Date();
+    return d.toLocaleTimeString("pt-BR", { hour12: false }) +
+      "." + String(d.getMilliseconds()).padStart(3, "0");
+  }
+
+  function hex(bytes) {
+    return Array.from(bytes, (b) => b.toString(16).padStart(2, "0").toUpperCase()).join(" ");
+  }
+
+  function toBytes(value) {
+    return new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
+  }
+
+  function i8(b) {
+    return b & 0x80 ? b - 256 : b;
+  }
+
+  function u16(bytes, i) {
+    return (bytes[i] << 8) | bytes[i + 1];
+  }
+
+  function u32(bytes, i) {
+    return ((bytes[i] * 0x1000000) + (bytes[i + 1] << 16) + (bytes[i + 2] << 8) + bytes[i + 3]) >>> 0;
+  }
+
+  function be16(n) {
+    n = n & 0xffff;
+    return [(n >> 8) & 0xff, n & 0xff];
+  }
+
+  function be32(n) {
+    n = n >>> 0;
+    return [(n >>> 24) & 0xff, (n >>> 16) & 0xff, (n >>> 8) & 0xff, n & 0xff];
+  }
+
+  function checksum(bytesWithoutChk) {
+    let s = 0;
+    for (let i = 0; i < bytesWithoutChk.length; i++) s += bytesWithoutChk[i];
+    return (256 - (s % 256)) % 256;
+  }
+
+  function checksumOk(bytes) {
+    let s = 0;
+    for (let i = 0; i < bytes.length; i++) s += bytes[i];
+    return s % 256 === 0;
+  }
+
+  // Frame: [0x09, len(cmd+params), cmd, params..., checksum]
+  function buildFrame(cmd, params) {
+    params = params || [];
+    const body = [0x09, params.length + 1, cmd].concat(params);
+    body.push(checksum(body));
+    return new Uint8Array(body);
+  }
+
+  function signedLabel(deg, posWord, negWord) {
+    if (deg === 0) return "0° (neutro)";
+    const side = deg > 0 ? posWord : negWord;
+    return (deg > 0 ? "+" : "") + deg + "° (" + side + ")";
+  }
+
+  function showMsg(text, kind) {
+    els.msg.textContent = text;
+    els.msg.className = "msg show" + (kind ? " " + kind : "");
+  }
+
+  function clearMsg() {
+    els.msg.className = "msg";
+    els.msg.textContent = "";
+  }
+
+  function setStatus(kind, title, sub) {
+    els.dot.className = "dot" + (kind ? " " + kind : "");
+    els.statusTitle.textContent = title;
+    els.statusSub.textContent = sub || "";
+  }
+
+  function setConnectedUi(on) {
+    state.connected = on;
+    els.btnConnect.disabled = on;
+    els.btnConnectAll.disabled = on;
+    els.btnDisconnect.disabled = !on;
+    els.btnBattery.disabled = !on;
+    els.btnCalibrate.disabled = !on;
+    els.btnLive.disabled = !on;
+    els.btnGetConfig.disabled = !on;
+    els.btnSetConfig.disabled = !on;
+    if (!on) {
+      state.liveOn = false;
+      els.btnLive.textContent = "Ligar ao vivo";
+      els.btnLive.classList.remove("on");
+    }
+  }
+
+  function logLine(kind, text) {
+    const line = "[" + nowStamp() + "] " + text;
+    state.logLines.push(line);
+    if (state.logLines.length > 500) state.logLines.shift();
+    const div = document.createElement("div");
+    div.className = "log-" + kind;
+    div.textContent = line;
+    els.log.appendChild(div);
+    els.log.scrollTop = els.log.scrollHeight;
+  }
+
+  function portugueseBleError(err) {
+    const name = (err && err.name) || "";
+    const msg = (err && err.message) || String(err || "erro desconhecido");
+    if (name === "NotFoundError") {
+      return "Você cancelou a escolha, ou o Chrome não achou o HiPee. Confira se ele está ligado, perto, e se o app oficial está fechado.";
+    }
+    if (name === "SecurityError") {
+      return "O Chrome bloqueou o Bluetooth. Esta página precisa ser aberta por HTTPS (ou em localhost). Abrir o arquivo direto (file://) geralmente não funciona. No Android, ligue também a localização.";
+    }
+    if (name === "NetworkError" || /gatt/i.test(msg)) {
+      return "A conexão Bluetooth caiu ou falhou. Ligue o HiPee de novo, feche o app oficial e tente conectar outra vez.";
+    }
+    if (name === "InvalidStateError") {
+      return "O Bluetooth não estava pronto. Toque em Conectar de novo, com o HiPee ligado.";
+    }
+    if (name === "NotSupportedError") {
+      return "Este navegador não suporta Web Bluetooth. Use o Google Chrome no Android.";
+    }
+    if (name === "NotAllowedError") {
+      return "A permissão de Bluetooth foi negada. No Chrome, permita o Bluetooth (e a localização no Android) e tente de novo.";
+    }
+    return "Erro: " + msg;
+  }
+
+  function checkSecureBluetooth() {
+    if (!window.isSecureContext) {
+      return "Esta página não está num contexto seguro. O Web Bluetooth do Chrome exige HTTPS ou localhost. Abrir o arquivo direto (file://) no celular costuma falhar.";
+    }
+    if (!navigator.bluetooth) {
+      return "Este navegador não tem Web Bluetooth. Abra no Google Chrome do Android (não use o Safari nem o app do Instagram/WhatsApp).";
+    }
+    return null;
+  }
+
+  async function requestDevice(acceptAll) {
+    const optionalServices = [SERVICE];
+    if (acceptAll) {
+      return navigator.bluetooth.requestDevice({
+        acceptAllDevices: true,
+        optionalServices,
+      });
+    }
+    // Prefixos documentados no repositório: "JZ-" e "jiaozi-".
+    // "Hi-JZ-" aparece em relatos do modelo P1 (ex.: Hi-JZ-12CUT…).
+    return navigator.bluetooth.requestDevice({
+      filters: [
+        { namePrefix: "JZ-" },
+        { namePrefix: "jiaozi-" },
+        { namePrefix: "Jiaozi-" },
+        { namePrefix: "Hi-JZ-" },
+        { namePrefix: "HI-JZ-" },
+      ],
+      optionalServices,
+    });
+  }
+
+  async function writeFrame(cmd, params, label) {
+    const bytes = buildFrame(cmd, params);
+    return enqueueWrite(bytes, label || ("cmd 0x" + cmd.toString(16)));
+  }
+
+  function enqueueWrite(bytes, label) {
+    return new Promise((resolve, reject) => {
+      state.queue.push({ bytes, label, resolve, reject });
+      pumpQueue();
+    });
+  }
+
+  async function pumpQueue() {
+    if (state.writing || !state.queue.length) return;
+    if (!state.writeChar) {
+      const item = state.queue.shift();
+      item.reject(new Error("Sem característica de escrita"));
+      return;
+    }
+    state.writing = true;
+    const item = state.queue.shift();
+    try {
+      logLine("tx", "TX  " + hex(item.bytes) + "  (" + item.label + ")");
+      const props = state.writeChar.properties || {};
+      if (props.write) {
+        await state.writeChar.writeValueWithResponse(item.bytes);
+      } else if (props.writeWithoutResponse) {
+        await state.writeChar.writeValueWithoutResponse(item.bytes);
+      } else if (state.writeChar.writeValueWithResponse) {
+        try {
+          await state.writeChar.writeValueWithResponse(item.bytes);
+        } catch (e) {
+          await state.writeChar.writeValueWithoutResponse(item.bytes);
+        }
+      } else {
+        await state.writeChar.writeValue(item.bytes);
+      }
+      item.resolve();
+    } catch (err) {
+      logLine("err", "Falha ao escrever " + item.label + ": " + ((err && err.message) || err));
+      item.reject(err);
+    } finally {
+      state.writing = false;
+      if (state.queue.length) {
+        setTimeout(pumpQueue, 300);
+      }
+    }
+  }
+
+  function sleep(ms) {
+    return new Promise((r) => setTimeout(r, ms));
+  }
+
+  function onNotify(event) {
+    const bytes = toBytes(event.target.value);
+    const ok = checksumOk(bytes);
+    const cmd = bytes.length >= 3 ? bytes[2] : 0;
+    const decoded = decodeFrame(bytes);
+    logLine(ok ? "rx" : "err",
+      "RX  " + hex(bytes) + (ok ? "" : "  [checksum inválido]") +
+      (decoded ? "  → " + decoded.summary : (bytes.length >= 3 ? "  (cmd 0x" + cmd.toString(16) + ")" : ""))
+    );
+    if (!ok || !decoded) return;
+    applyDecoded(decoded);
+  }
+
+  function decodeFrame(bytes) {
+    if (bytes.length < 4 || bytes[0] !== 0x09) {
+      return { cmd: null, summary: "quadro inesperado (não começa com 0x09)" };
+    }
+    const len = bytes[1];
+    const cmd = bytes[2];
+    const params = bytes.slice(3, bytes.length - 1);
+    if (params.length !== Math.max(0, len - 1)) {
+      // Ainda tenta decodificar, mas avisa
+    }
+    const p = params;
+    switch (cmd) {
+      case 0x02: {
+        const accepted = p[0];
+        return {
+          cmd,
+          summary: "0x02 confirmação do aparelho: " + (accepted ? "aceito" : "não aceito"),
+          accepted: !!accepted,
+        };
+      }
+      case 0x04: {
+        if (p.length < 7) return { cmd, summary: "0x04 info inicial (curto demais)" };
+        const batt = p[0];
+        const version = u16(p, 1);
+        const space = u32(p, 3);
+        return {
+          cmd, batt, version, space,
+          summary: "0x04 info: bateria " + batt + "%, versão V0." + version + ", espaço " + space + "/1024",
+        };
+      }
+      case 0x06: {
+        if (p.length < 4) return { cmd, summary: "0x06 hora (curto demais)" };
+        const t = u32(p, 0);
+        return { cmd, time: t, summary: "0x06 hora do aparelho: " + formatUnix(t) };
+      }
+      case 0x31: {
+        if (p.length < 4) return { cmd, summary: "0x31 resposta de configuração" };
+        const t = u32(p, 0);
+        return { cmd, time: t, summary: "0x31 config gravada; hora " + formatUnix(t) };
+      }
+      case 0x33: {
+        if (p.length < 3) return { cmd, summary: "0x33 calibração (curto demais)" };
+        const lr = i8(p[0]);
+        const fbOff = i8(p[1]);
+        const fb = i8(p[2]);
+        return {
+          cmd, lr, fbOff, fb,
+          summary: "0x33 zero: L/R " + lr + "°, frente/trás " + fb + "° (byte com offset de 90°?: " + fbOff + "°)",
+        };
+      }
+      case 0x35: {
+        if (p.length < 16) return { cmd, summary: "0x35 ao vivo (curto demais: " + p.length + " B)" };
+        const t = u32(p, 0);
+        const fb = i8(p[4]);
+        const lr = i8(p[5]);
+        const shakes = u16(p, 6);
+        const sit = u16(p, 8);
+        const mode = p[10];
+        const dnd = p[11];
+        const challenge = u32(p, 12);
+        return {
+          cmd, t, fb, lr, shakes, sit, mode, dnd, challenge,
+          summary: "0x35 F/T " + fb + "°  L/R " + lr + "°  alertas " + shakes +
+            "  sentado " + sit + "  modo " + mode + "  np " + dnd,
+        };
+      }
+      case 0x45: {
+        if (p.length < 2) return { cmd, summary: "0x45 bateria (curto demais)" };
+        const batt = p[0];
+        const charge = p[1];
+        return {
+          cmd, batt, charge,
+          summary: "0x45 bateria " + batt + "% (" + chargeLabel(charge) + ")",
+        };
+      }
+      case 0x47: {
+        if (p.length < 15) return { cmd, summary: "0x47 config (curto demais: " + p.length + " B)" };
+        const cfg = parseConfig(p);
+        return { cmd, cfg, summary: "0x47 config: " + describeConfig(cfg) };
+      }
+      case 0x51:
+        return { cmd, summary: "0x51 resposta de toque duplo: " + hex(p) };
+      case 0xff:
+        return { cmd, summary: "0xFF erro do aparelho: " + hex(p) };
+      default:
+        return { cmd, summary: "cmd 0x" + cmd.toString(16).padStart(2, "0") + " params " + hex(p) };
+    }
+  }
+
+  function parseConfig(p) {
+    // Layout do hipee_messages.py (sitting_time é 2 bytes big-endian).
+    return {
+      shakeMode: p[0],
+      shakePower: p[1],
+      angleFB: p[2],
+      angleLR: p[3],
+      hc1: p[4],
+      hc244: p[5],
+      hc7: p[6],
+      hc208: p[7],
+      sitTime: u16(p, 8),
+      specialNum: p[10],
+      shakeDelay: p[11],
+      dnd: p[12],
+      exAngle: p[13],
+      hc15: p[14],
+    };
+  }
+
+  function describeConfig(c) {
+    return "vibração " + (c.shakeMode === 1 ? "curta" : c.shakeMode === 0 ? "longa" : c.shakeMode) +
+      ", potência " + c.shakePower +
+      ", ângulo F/T " + c.angleFB + "°" +
+      ", lateral " + c.angleLR + "°" +
+      ", atraso " + c.shakeDelay + "s" +
+      ", sentado " + c.sitTime + "s" +
+      ", exercício " + c.exAngle + "°" +
+      ", não perturbe " + (c.dnd ? "sim" : "não");
+  }
+
+  function formatUnix(t) {
+    if (!t) return "0";
+    try {
+      return new Date(t * 1000).toLocaleString("pt-BR");
+    } catch (e) {
+      return String(t);
+    }
+  }
+
+  function chargeLabel(c) {
+    if (c === 0) return "carregando";
+    if (c === 1) return "cheia";
+    if (c === 2) return "descarregando";
+    return "estado " + c;
+  }
+
+  function applyDecoded(decoded) {
+    if (decoded.cmd === 0x02 && decoded.accepted === false) {
+      showMsg("O HiPee respondeu que a confirmação não foi aceita (0x02). Tente ligar o aparelho de novo e reconectar.", "warn");
+    }
+    if (decoded.cmd === 0x04) {
+      els.battValue.textContent = decoded.batt + "%";
+      els.battMeta.textContent = "Versão V0." + decoded.version +
+        " · espaço restante " + decoded.space + " de 1024 (info 0x04)";
+    }
+    if (decoded.cmd === 0x45) {
+      els.battValue.textContent = decoded.batt + "%";
+      els.battMeta.textContent = chargeLabel(decoded.charge) + " (comando 0x44/0x45)";
+    }
+    if (decoded.cmd === 0x33) {
+      els.calMeta.textContent = "Zero gravado: esquerda/direita " + decoded.lr +
+        "°, frente/trás " + decoded.fb + "°. O meio (" + decoded.fbOff +
+        "°) a documentação marca como frente/trás com possível offset de 90°.";
+      showMsg("Calibração enviada. O aparelho devolveu a posição zero.", "info");
+    }
+    if (decoded.cmd === 0x35) {
+      els.angFB.textContent = (decoded.fb > 0 ? "+" : "") + decoded.fb + "°";
+      els.angLR.textContent = (decoded.lr > 0 ? "+" : "") + decoded.lr + "°";
+      // Mapa simples: ~±30° enche o indicador. Sinal de F/T: + = frente (relato de outro cliente; não testamos neste aparelho).
+      const clamp = (v) => Math.max(-30, Math.min(30, v));
+      const x = 50 + (clamp(decoded.lr) / 30) * 42;
+      const y = 50 + (clamp(decoded.fb) / 30) * 42;
+      els.dotPos.style.left = x + "%";
+      els.dotPos.style.top = y + "%";
+      els.liveExtra.innerHTML =
+        "Frente/trás: " + signedLabel(decoded.fb, "frente?", "trás?") + "<br>" +
+        "Esquerda/direita: " + signedLabel(decoded.lr, "direita?", "esquerda?") + "<br>" +
+        "Alertas de vibração: " + decoded.shakes +
+        " · contador sentado (?): " + decoded.sit +
+        " · modo (?): " + decoded.mode +
+        " · não perturbe: " + (decoded.dnd ? "sim" : "não") +
+        " · desafio: " + decoded.challenge +
+        "<br>Hora do aparelho: " + formatUnix(decoded.t);
+    }
+    if (decoded.cmd === 0x47 && decoded.cfg) {
+      fillConfigForm(decoded.cfg);
+      state.configLoaded = true;
+      showMsg("Configuração lida do aparelho.", "info");
+    }
+    if (decoded.cmd === 0x31) {
+      showMsg("Configuração gravada no aparelho.", "info");
+    }
+    if (decoded.cmd === 0xff) {
+      showMsg("O HiPee devolveu um erro (comando 0xFF). Veja o registro hex.", "");
+    }
+  }
+
+  function fillConfigForm(c) {
+    els.shakeMode.value = String(c.shakeMode);
+    els.shakePower.value = String(c.shakePower);
+    els.angleFB.value = String(c.angleFB);
+    els.angleLR.value = String(c.angleLR);
+    els.shakeDelay.value = String(c.shakeDelay);
+    els.sitTime.value = String(c.sitTime);
+    els.exAngle.value = String(c.exAngle);
+    els.dnd.checked = !!c.dnd;
+    els.specialNum.value = String(c.specialNum);
+    state.unknown = { hc1: c.hc1, hc244: c.hc244, hc7: c.hc7, hc208: c.hc208, hc15: c.hc15 };
+    els.unknownMeta.textContent = "Constantes lidas do aparelho: " +
+      [c.hc1, c.hc244, c.hc7, c.hc208, c.hc15].join(", ") +
+      ". Elas serão reenviadas iguais na hora de salvar.";
+  }
+
+  function configParamsFromForm() {
+    const power = Number(els.shakePower.value);
+    if (!Number.isFinite(power) || power < 1 || power > 99) {
+      throw new Error("A intensidade da vibração precisa estar entre 1 e 99. Acima de 100 o HiPee reinicia.");
+    }
+    const num = (el, min, max, nome) => {
+      const v = Number(el.value);
+      if (!Number.isFinite(v) || v < min || v > max) {
+        throw new Error("Valor inválido em " + nome + " (use " + min + " a " + max + ").");
+      }
+      return v;
+    };
+    const mode = num(els.shakeMode, 0, 1, "modo de vibração");
+    const angFB = num(els.angleFB, 0, 90, "ângulo frente/trás");
+    const angLR = num(els.angleLR, 0, 90, "ângulo lateral");
+    const delay = num(els.shakeDelay, 0, 255, "atraso do alerta");
+    const sit = num(els.sitTime, 0, 65535, "tempo sentado");
+    const ex = num(els.exAngle, 0, 90, "ângulo de exercício");
+    const special = num(els.specialNum, 0, 255, "número especial");
+    const u = state.unknown;
+    // 15 bytes, igual ao SetConfigDataRequest em hipee_messages.py
+    return [
+      mode,
+      power,
+      angFB,
+      angLR,
+      u.hc1 & 0xff,
+      u.hc244 & 0xff,
+      u.hc7 & 0xff,
+      u.hc208 & 0xff,
+    ].concat(be16(sit)).concat([
+      special,
+      delay,
+      els.dnd.checked ? 1 : 0,
+      ex,
+      u.hc15 & 0xff,
+    ]);
+  }
+
+  async function handshake() {
+    // Sequência do cliente de exemplo + observação de que 0x03 é necessário para os dados fluírem.
+    // Não calibra e não sobrescreve a configuração sozinho.
+    logLine("info", "Iniciando handshake: notify FFF1, depois 0x01, 0x03, 0x05, 0x44, 0x46");
+    await writeFrame(0x01, [], "0x01 hello / confirmação");
+    await sleep(400);
+    await writeFrame(0x03, [], "0x03 pedir info (bateria, versão, espaço)");
+    await sleep(400);
+    const ts = Math.round(Date.now() / 1000) >>> 0;
+    await writeFrame(0x05, be32(ts), "0x05 gravar hora Unix " + ts);
+    await sleep(400);
+    await writeFrame(0x44, [], "0x44 pedir bateria");
+    await sleep(400);
+    await writeFrame(0x46, [], "0x46 ler configuração");
+  }
+
+  async function connect(acceptAll) {
+    clearMsg();
+    const blocked = checkSecureBluetooth();
+    if (blocked) {
+      showMsg(blocked, "");
+      logLine("err", blocked);
+      return;
+    }
+    setStatus("busy", "Procurando…", "Escolha o HiPee na lista do Chrome");
+    try {
+      const device = await requestDevice(acceptAll);
+      state.device = device;
+      device.addEventListener("gattserverdisconnected", onDisconnected);
+      setStatus("busy", "Conectando…", device.name || "HiPee");
+      logLine("info", "Aparelho escolhido: " + (device.name || "(sem nome)") + " id=" + (device.id || "?"));
+      const server = await device.gatt.connect();
+      state.server = server;
+      const service = await server.getPrimaryService(SERVICE);
+      const notifyChar = await service.getCharacteristic(CHAR_NOTIFY);
+      const writeChar = await service.getCharacteristic(CHAR_WRITE);
+      state.notifyChar = notifyChar;
+      state.writeChar = writeChar;
+      await notifyChar.startNotifications();
+      notifyChar.addEventListener("characteristicvaluechanged", onNotify);
+      setConnectedUi(true);
+      setStatus("on", "Conectado", device.name || "HiPee");
+      showMsg("Conectado a " + (device.name || "HiPee") + ". Fazendo o handshake…", "info");
+      try {
+        await handshake();
+        showMsg("Conectado a " + (device.name || "HiPee") + ". Pode calibrar, ver a bateria ou ligar o ao vivo.", "info");
+      } catch (err) {
+        showMsg("Conectou, mas o handshake falhou: " + portugueseBleError(err), "warn");
+      }
+    } catch (err) {
+      logLine("err", (err && err.name ? err.name + ": " : "") + ((err && err.message) || err));
+      setConnectedUi(false);
+      setStatus("err", "Não conectou", "Tente de novo com o HiPee ligado");
+      showMsg(portugueseBleError(err), "");
+    }
+  }
+
+  function onDisconnected() {
+    logLine("info", "Desconectado");
+    cleanupConnection(false);
+    setStatus("", "Desconectado", "A conexão caiu. Toque em Conectar para voltar.");
+    showMsg("A conexão com o HiPee caiu.", "warn");
+  }
+
+  async function disconnect() {
+    clearMsg();
+    if (state.liveOn && state.writeChar) {
+      try {
+        await writeFrame(0x34, be16(LIVE_INTERVAL_MS).concat([0]), "0x34 desligar ao vivo");
+        await sleep(200);
+      } catch (e) { /* ainda desconecta */ }
+    }
+    cleanupConnection(true);
+    setStatus("", "Desconectado", "Pode conectar de novo quando quiser.");
+  }
+
+  function cleanupConnection(manual) {
+    state.queue.splice(0);
+    try {
+      if (state.notifyChar) {
+        state.notifyChar.removeEventListener("characteristicvaluechanged", onNotify);
+      }
+    } catch (e) {}
+    try {
+      if (manual && state.device && state.device.gatt && state.device.gatt.connected) {
+        state.device.gatt.disconnect();
+      }
+    } catch (e) {}
+    if (state.device) {
+      try { state.device.removeEventListener("gattserverdisconnected", onDisconnected); } catch (e) {}
+    }
+    state.device = null;
+    state.server = null;
+    state.writeChar = null;
+    state.notifyChar = null;
+    state.liveOn = false;
+    setConnectedUi(false);
+  }
+
+  async function onBattery() {
+    clearMsg();
+    try {
+      await writeFrame(0x44, [], "0x44 pedir bateria");
+    } catch (err) {
+      showMsg(portugueseBleError(err), "");
+    }
+  }
+
+  async function onCalibrate() {
+    const ok = window.confirm("Fique com as costas retas e o HiPee bem colocado. Isso vai zerar a posição atual. Continuar?");
+    if (!ok) return;
+    clearMsg();
+    try {
+      await writeFrame(0x32, [], "0x32 calibrar / zerar posição");
+      showMsg("Comando de calibração enviado. Espere a resposta 0x33 no registro.", "info");
+    } catch (err) {
+      showMsg(portugueseBleError(err), "");
+    }
+  }
+
+  async function onLiveToggle() {
+    clearMsg();
+    const enable = state.liveOn ? 0 : 1;
+    try {
+      await writeFrame(
+        0x34,
+        be16(LIVE_INTERVAL_MS).concat([enable]),
+        "0x34 " + (enable ? "ligar" : "desligar") + " ao vivo a cada " + LIVE_INTERVAL_MS + " ms"
+      );
+      state.liveOn = !!enable;
+      els.btnLive.textContent = state.liveOn ? "Desligar ao vivo" : "Ligar ao vivo";
+      els.btnLive.classList.toggle("on", state.liveOn);
+      if (!state.liveOn) {
+        els.liveExtra.textContent = "Atualizações desligadas.";
+      } else {
+        els.liveExtra.textContent = "Esperando dados 0x35…";
+      }
+    } catch (err) {
+      showMsg(portugueseBleError(err), "");
+    }
+  }
+
+  async function onGetConfig() {
+    clearMsg();
+    try {
+      await writeFrame(0x46, [], "0x46 ler configuração");
+    } catch (err) {
+      showMsg(portugueseBleError(err), "");
+    }
+  }
+
+  async function onSetConfig() {
+    clearMsg();
+    if (!state.configLoaded) {
+      const go = window.confirm("Ainda não li a configuração atual do aparelho. Se salvar agora, campos desconhecidos vão com os valores padrão da documentação, e isso pode mudar o que já estava gravado. Quer ler antes? Toque em Cancelar para ler, ou OK para salvar assim mesmo.");
+      if (!go) {
+        try { await writeFrame(0x46, [], "0x46 ler configuração"); } catch (err) {
+          showMsg(portugueseBleError(err), "");
+        }
+        return;
+      }
+    }
+    try {
+      const params = configParamsFromForm();
+      await writeFrame(0x30, params, "0x30 gravar configuração");
+    } catch (err) {
+      showMsg(err.message || portugueseBleError(err), "");
+    }
+  }
+
+  els.btnConnect.addEventListener("click", () => connect(false));
+  els.btnConnectAll.addEventListener("click", () => connect(true));
+  els.btnDisconnect.addEventListener("click", () => disconnect());
+  els.btnBattery.addEventListener("click", onBattery);
+  els.btnCalibrate.addEventListener("click", onCalibrate);
+  els.btnLive.addEventListener("click", onLiveToggle);
+  els.btnGetConfig.addEventListener("click", onGetConfig);
+  els.btnSetConfig.addEventListener("click", onSetConfig);
+  $("btnClearLog").addEventListener("click", () => {
+    state.logLines = [];
+    els.log.textContent = "";
+  });
+  $("btnCopyLog").addEventListener("click", async () => {
+    const text = state.logLines.join("\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      showMsg("Log copiado.", "info");
+    } catch (e) {
+      showMsg("Não consegui copiar sozinho. Selecione o texto do registro e copie.", "warn");
+    }
+  });
+
+  const blocked = checkSecureBluetooth();
+  if (blocked) {
+    setStatus("err", "Bluetooth indisponível", "Veja o recado abaixo");
+    showMsg(blocked, "warn");
+    logLine("err", blocked);
+  } else {
+    logLine("info", "Web Bluetooth disponível. Contexto seguro: sim.");
+  }
+})();
+</script>
+</body>
+</html>
